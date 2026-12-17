@@ -4,7 +4,10 @@
 
   var state = { tab: "all", gu: "전체", q: "", sort: "gap" };
   var DATA = null;
-  var BASE = { r59_84: 75.1, r74_84: 88.6 };
+  // MARKET = 시장 실측 중앙값(참고 KPI) · NORM = 판정 정상선 · LIMIT = 추천 문턱
+  var MARKET = { r59_84: 75.1, r74_84: 88.6 };
+  var NORM = { r59_84: 70.0, r74_84: 88.6 };
+  var LIMIT = { hi: 75.0, lo: 65.0, hi74: 93.0 };
   var GU_LIST = ["전체", "중구", "수성구", "남구", "달서구", "북구", "동구", "서구"];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -52,17 +55,18 @@
     na: { label: "비교 불가", cls: "b-na", v: "" }
   };
 
-  function base74() { return BASE.r74_84; }
+  function base74() { return NORM.r74_84; }
 
+  // 막대의 '정상선' 자리: 추천 문턱이 아니라 정상선(59/84 70% · 74/84 88.6%)
   function baselineOf(it) {
-    if (it.basis === "59/84") return BASE.r59_84;
-    if (it.basis === "74/84") return BASE.r74_84;
+    if (it.basis === "59/84") return NORM.r59_84;
+    if (it.basis === "74/84") return NORM.r74_84;
     return null;
   }
 
   /* ── 한 줄 해석 ─────────────────────────────── */
   function noteFor(it) {
-    var base59 = BASE.r59_84, base74 = BASE.r74_84;
+    var base59 = NORM.r59_84, base74 = NORM.r74_84;
     if (!it.basis) {
       var got = [];
       ["59", "74", "84"].forEach(function (k) {
@@ -75,26 +79,27 @@
     if (it.basis === "59/84") {
       d = it.ratio - base59;
       if (it.verdict === "84") {
-        return "59㎡가 84㎡의 <b>" + pct(it.ratio) + "</b>로 시장 정상선(" + base59 + "%)보다 <b>" +
-          signed(d) + "%p</b> 높습니다. 84㎡까지 차액이 " + diffPhrase(it) +
+        return "59㎡가 84㎡의 <b>" + pct(it.ratio) + "</b>로 정상선(" + base59 + "%)보다 <b>" +
+          signed(d) + "%p</b> 높아 84 추천 문턱(" + LIMIT.hi + "%)을 넘었습니다. 84㎡까지 차액이 " + diffPhrase(it) +
           "뿐이라 — 어차피 살 거면 84㎡가 단가상 유리합니다" +
           (it.a59 && it.a84 && it.a59.mm && it.a84.mm ? " (㎡당 " + it.a59.mm + "만 vs " + it.a84.mm + "만)." : ".");
       }
       if (it.verdict === "59") {
         return "59㎡가 84㎡의 <b>" + pct(it.ratio) + "</b>로 정상선(" + base59 + "%)보다 <b>" +
-          signed(d) + "%p</b> 낮습니다. 59㎡ 단가가 눌린 단지라 실거주 목적이면 59㎡ 메리트가 큽니다 (84㎡까지 " + diffPhrase(it) + ").";
+          signed(d) + "%p</b> 낮아 59 추천 문턱(" + LIMIT.lo + "%) 이하입니다. 59㎡ 단가가 눌린 단지라 실거주 목적이면 59㎡ 메리트가 큽니다 (84㎡까지 " + diffPhrase(it) + ").";
       }
       if (it.verdict === "thin") {
         return "59/84 <b>" + pct(it.ratio) + "</b> — 정상선(" + base59 + "%) 대비 " + signed(d) +
-          "%p. 다만 두 평형 중 한쪽 거래가 3건 미만이라 판정을 보류했습니다 (차액 " + diffPhrase(it) + ").";
+          "%p. 다만 두 평형 중 한쪽 거래가 3건 미만이라 판정을 보류했습니다 (문턱 " + LIMIT.hi + "%·" + LIMIT.lo +
+          "%, 차액 " + diffPhrase(it) + ").";
       }
       return "59/84 <b>" + pct(it.ratio) + "</b> — 정상선(" + base59 + "%)과 " + Math.abs(d).toFixed(1) +
-        "%p 차이의 정상 범위입니다. 84㎡까지 차액 " + diffPhrase(it) + ".";
+        "%p 차이의 정상 범위(" + LIMIT.lo + "~" + LIMIT.hi + "%)입니다. 84㎡까지 차액 " + diffPhrase(it) + ".";
     }
     d = it.ratio - base74;
     if (it.verdict === "84") {
       return "59㎡ 거래가 없는 단지입니다. 74㎡가 84㎡의 <b>" + pct(it.ratio) + "</b>(정상선 " + base74 +
-        "%) — 차액이 " + diffPhrase(it) + "뿐이라 74㎡를 고를 이유가 거의 없습니다.";
+        "%, 문턱 " + LIMIT.hi74 + "%) — 차액이 " + diffPhrase(it) + "뿐이라 74㎡를 고를 이유가 거의 없습니다.";
     }
     if (it.verdict === "thin") {
       return "59㎡ 거래 없음. 74/84 <b>" + pct(it.ratio) + "</b>, 차액 " + diffPhrase(it) +
@@ -302,14 +307,21 @@
 
   function paintMeta() {
     var m = DATA.meta;
-    BASE.r59_84 = m.baselines.r59_84;
-    BASE.r74_84 = m.baselines.r74_84;
+    var b = m.baselines || {};
+    var th = m.thresholds || {};
+    if (b.r59_84 != null) MARKET.r59_84 = b.r59_84;
+    if (b.r74_84 != null) MARKET.r74_84 = b.r74_84;
+    if (th.r59_84_norm != null) NORM.r59_84 = th.r59_84_norm;
+    if (th.r74_84_norm != null) NORM.r74_84 = th.r74_84_norm;
+    if (th.r59_84_high != null) LIMIT.hi = th.r59_84_high;
+    if (th.r59_84_low != null) LIMIT.lo = th.r59_84_low;
+    if (th.r74_84_high != null) LIMIT.hi74 = th.r74_84_high;
     var c = m.verdict_counts || {};
     $("kpiComplex").textContent = m.complex_count;
     $("kpi84").textContent = c["84"] || 0;
     $("kpi59").textContent = c["59"] || 0;
-    $("kpiBase").textContent = m.baselines.r59_84 + "% / " + m.baselines.r74_84 + "%";
-    $("kpiBaseFoot").textContent = "59/84 · 74/84 · " + (m.baselines.sample_n || 0) + "개 단지 중앙값";
+    $("kpiBase").textContent = MARKET.r59_84 + "% / " + MARKET.r74_84 + "%";
+    $("kpiBaseFoot").textContent = "실측 중앙값 · " + (b.sample_n || 0) + "개 단지 (정상선 " + NORM.r59_84 + "%)";
     $("heroMeta").innerHTML =
       "<span>계약일 " + m.period_start + " ~ " + m.period_end + "</span>" +
       "<span>갱신 " + fmtDateTime(m.generated_at) + "</span>" +

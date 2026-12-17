@@ -1,5 +1,5 @@
 /* 대구 평형 왜곡 — 오프라인에서도 마지막 데이터로 열리게 하는 서비스워커 */
-var CACHE = "daegu-apt-gap-v1";
+var CACHE = "daegu-apt-gap-v2";
 var SHELL = [
   "./",
   "index.html",

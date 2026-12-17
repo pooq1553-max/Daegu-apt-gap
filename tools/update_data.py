@@ -17,6 +17,11 @@
   - 전용 55~66㎡ = 59형, 66~79㎡ = 74형, 79~92㎡ = 84형
   - 해제(취소) 신고 계약 제외, 1~2층 거래 제외
   - 대표값은 중앙값(만원)
+
+판정(정상선 59/84 70% = 면적 비례 70.2%, 74/84 88.6%)
+  84 추천: 59/84 >= 75%  또는 (59㎡ 없음) 74/84 >= 93%
+  59 추천: 59/84 <= 65%
+  관찰   : 그 사이 · 비교 표본 3건 미만이면 표본부족
 """
 import argparse
 import collections
@@ -36,9 +41,11 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 GU = ["중구", "수성구", "남구", "달서구", "북구", "동구", "서구"]
 MIN_YEAR = 2017
-BASE_84 = 80.0     # 59/84 >= 80%  → 84 추천
-BASE_59 = 70.0     # 59/84 <= 70%  → 59 추천
-BASE_74 = 93.0     # 74/84 >= 93%  → 84 추천(74 대체)
+BASE_84 = 75.0     # 59/84 >= 75%  → 84 추천
+BASE_59 = 65.0     # 59/84 <= 65%  → 59 추천
+BASE_74 = 93.0     # (59㎡ 없음) 74/84 >= 93%  → 84 추천
+NORM_59 = 70.0     # 정상선 59/84 (면적 비례 70.2%)
+NORM_74 = 88.6     # 정상선 74/84
 
 
 # ---------------------------------------------------------------- 수집
@@ -254,7 +261,8 @@ def decorate(stats, period_start, period_end, raw_rows=None):
             "raw_count": raw_rows,
             "complex_count": len(items),
             "baselines": {"r59_84": base59, "r74_84": base74, "sample_n": len(full)},
-            "thresholds": {"r59_84_high": BASE_84, "r59_84_low": BASE_59, "r74_84_high": BASE_74},
+            "thresholds": {"r59_84_high": BASE_84, "r59_84_low": BASE_59, "r74_84_high": BASE_74,
+                           "r59_84_norm": NORM_59, "r74_84_norm": NORM_74},
             "verdict_counts": {k: counts.get(k, 0) for k in ("84", "59", "watch", "thin", "na")},
         },
         "items": sorted(items, key=lambda i: (i["r59_84"] is None, -(i["r59_84"] or 0))),

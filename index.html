@@ -44,9 +44,9 @@
       <span class="kpi-foot">59가 눌림</span>
     </div>
     <div class="kpi kpi-gray">
-      <span class="kpi-label">시장 정상선</span>
+      <span class="kpi-label">시장 중앙값</span>
       <strong class="kpi-value kpi-small" id="kpiBase">—</strong>
-      <span class="kpi-foot" id="kpiBaseFoot">59/84 · 74/84</span>
+      <span class="kpi-foot" id="kpiBaseFoot">실측 · 참고</span>
     </div>
   </section>
 
@@ -76,7 +76,7 @@
 
     <div class="result-line">
       <span id="resultCount">—</span>
-      <span class="legend"><i class="legend-mark"></i>막대 <b class="legend-tick">|</b> 표시 = 시장 정상선</span>
+      <span class="legend"><i class="legend-mark"></i>막대 <b class="legend-tick">|</b> 표시 = 정상선 (59/84 70% · 74/84 88.6%)</span>
     </div>
   </nav>
 
@@ -90,10 +90,12 @@
       <div class="foot-body" id="footBody">
         <h3>판정 규칙</h3>
         <ul>
-          <li><b>84㎡ 추천</b> — 59/84가 <b>80% 이상</b>(소형 프리미엄 과다), 또는 59㎡ 거래가 없고 74/84가 <b>93% 이상</b>(74를 84 값에 가깝게 부름)</li>
-          <li><b>59㎡ 추천</b> — 59/84가 <b>70% 이하</b>(소형이 눌림)</li>
-          <li><b>관찰</b> — 70~80% 사이(시장 정상 범위)</li>
+          <li><b>정상선</b> — 59/84 <b>70%</b>(면적 비례 70.2%), 74/84 <b>88.6%</b>. 추천 문턱은 이 정상선에서 ±5%p입니다</li>
+          <li><b>84㎡ 추천</b> — 59/84가 <b>75% 이상</b>(소형 프리미엄 과다), 또는 59㎡ 거래가 없고 74/84가 <b>93% 이상</b>(74를 84 값에 가깝게 부름)</li>
+          <li><b>59㎡ 추천</b> — 59/84가 <b>65% 이하</b>(소형이 눌림)</li>
+          <li><b>관찰</b> — 65~75% 사이(정상 범위)</li>
           <li><b>표본 부족</b> — 비교하는 두 평형 중 하나가 <b>3건 미만</b>이라 판정 보류</li>
+          <li>KPI의 <b>시장 중앙값</b>은 세 평형이 모두 3건 이상 거래된 단지들의 비율 중앙값 — 참고용이며 판정에는 쓰지 않습니다</li>
         </ul>
         <h3>집계 기준</h3>
         <ul>
